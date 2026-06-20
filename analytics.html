@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Statistik - SakuMahasiswa</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .sidebar { transition: transform 0.3s ease; }
+        .sidebar.hidden { transform: translateX(-100%); }
+        @media (max-width: 768px) {
+            .sidebar { position: fixed; left: 0; top: 0; height: 100vh; z-index: 30; width: 250px; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100">
+
+    <aside id="sidebar" class="sidebar w-64 bg-white dark:bg-slate-800 border-r border-slate-200 dark:border-slate-700 fixed left-0 top-0 h-screen overflow-y-auto z-40">
+        <div class="p-6 border-b border-slate-200 dark:border-slate-700">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-600 flex items-center justify-center text-white">
+                    <i class="fa-solid fa-wallet text-lg"></i>
+                </div>
+                <span class="text-lg font-bold bg-gradient-to-r from-emerald-600 to-teal-500 bg-clip-text text-transparent">SakuMahasiswa</span>
+            </div>
+        </div>
+
+        <nav class="p-4 space-y-2">
+            <a href="dashboard.html" class="flex items-center space-x-3 px-4 py-3 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg">
+                <i class="fa-solid fa-chart-pie w-5"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="expense.html" class="flex items-center space-x-3 px-4 py-3 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg">
+                <i class="fa-solid fa-money-bill w-5"></i>
+                <span>Pengeluaran</span>
+            </a>
+            <a href="budget.html" class="flex items-center space-x-3 px-4 py-3 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg">
+                <i class="fa-solid fa-sliders w-5"></i>
+                <span>Budget</span>
+            </a>
+            <a href="goal.html" class="flex items-center space-x-3 px-4 py-3 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg">
+                <i class="fa-solid fa-bullseye w-5"></i>
+                <span>Target Keuangan</span>
+            </a>
+            <a href="#" class="flex items-center space-x-3 px-4 py-3 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 dark:text-emerald-400 rounded-lg font-medium">
+                <i class="fa-solid fa-chart-line w-5"></i>
+                <span>Statistik</span>
+            </a>
+            <div class="my-4 border-t border-slate-200 dark:border-slate-700"></div>
+            <button onclick="handleLogout()" class="w-full flex items-center space-x-3 px-4 py-3 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-lg">
+                <i class="fa-solid fa-right-from-bracket w-5"></i>
+                <span>Logout</span>
+            </button>
+        </nav>
+    </aside>
+
+    <main class="ml-0 md:ml-64 min-h-screen bg-slate-50 dark:bg-slate-900">
+        <header class="sticky top-0 z-20 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-6 py-4 flex items-center justify-between">
+            <button onclick="toggleSidebar()" class="md:hidden p-2 text-slate-600 dark:text-slate-300">
+                <i class="fa-solid fa-bars text-xl"></i>
+            </button>
+            <h1 class="text-2xl font-bold">Analisis Keuangan</h1>
+            <button id="themeToggle" class="p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl">
+                <i class="fa-solid fa-moon dark:hidden"></i>
+                <i class="fa-solid fa-sun hidden dark:inline"></i>
+            </button>
+        </header>
+
+        <div class="p-6 max-w-7xl mx-auto">
+            <h2 class="text-3xl font-black mb-8">Dashboard Analitik</h2>
+
+            <!-- Charts Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <!-- Donut Chart -->
+                <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-200 dark:border-slate-700 shadow-sm">
+                    <h3 class="text-lg font-bold mb-4">Distribusi Pengeluaran</h3>
+                    <div class="relative h-64">
+                        <canvas id="doughnutChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Line Chart -->
+                <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-200 dark:border-slate-700 shadow-sm">
+                    <h3 class="text-lg font-bold mb-4">Tren Pengeluaran Harian</h3>
+                    <div class="relative h-64">
+                        <canvas id="lineChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Bar Chart (full width) -->
+                <div class="lg:col-span-2 bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-200 dark:border-slate-700 shadow-sm">
+                    <h3 class="text-lg font-bold mb-4">Perbandingan Pengeluaran Harian</h3>
+                    <div class="relative h-64">
+                        <canvas id="barChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Financial Insights -->
+            <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-200 dark:border-slate-700 shadow-sm">
+                <h3 class="text-lg font-bold mb-6">Insight Keuangan</h3>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- Insight 1 -->
+                    <div class="p-4 bg-blue-50 dark:bg-blue-950/20 border border-blue-100 dark:border-blue-900/50 rounded-xl">
+                        <p class="text-sm font-semibold text-blue-900 dark:text-blue-300 mb-1">📊 Pengeluaran Terbesar</p>
+                        <p id="insightMax" class="text-lg font-bold text-blue-600 dark:text-blue-400">-</p>
+                    </div>
+
+                    <!-- Insight 2 -->
+                    <div class="p-4 bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-100 dark:border-emerald-900/50 rounded-xl">
+                        <p class="text-sm font-semibold text-emerald-900 dark:text-emerald-300 mb-1">📈 Pengeluaran Terkecil</p>
+                        <p id="insightMin" class="text-lg font-bold text-emerald-600 dark:text-emerald-400">-</p>
+                    </div>
+
+                    <!-- Insight 3 -->
+                    <div class="p-4 bg-amber-50 dark:bg-amber-950/20 border border-amber-100 dark:border-amber-900/50 rounded-xl">
+                        <p class="text-sm font-semibold text-amber-900 dark:text-amber-300 mb-1">⭐ Kategori Populer</p>
+                        <p id="insightCategory" class="text-lg font-bold text-amber-600 dark:text-amber-400">-</p>
+                    </div>
+
+                    <!-- Insight 4 -->
+                    <div class="p-4 bg-purple-50 dark:bg-purple-950/20 border border-purple-100 dark:border-purple-900/50 rounded-xl">
+                        <p class="text-sm font-semibold text-purple-900 dark:text-purple-300 mb-1">🎯 Rata-rata Harian</p>
+                        <p id="insightAverage" class="text-lg font-bold text-purple-600 dark:text-purple-400">-</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let doughnutChart, lineChart, barChart;
+
+        if (localStorage.getItem('theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+        }
+
+        document.getElementById('themeToggle').addEventListener('click', function() {
+            document.documentElement.classList.toggle('dark');
+            localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+            updateCharts();
+        });
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('hidden');
+        }
+
+        function getChartColors() {
+            return {
+                textColor: document.documentElement.classList.contains('dark') ? '#cbd5e1' : '#64748b',
+                gridColor: document.documentElement.classList.contains('dark') ? '#334155' : '#f1f5f9'
+            };
+        }
+
+        function updateCharts() {
+            const expenses = JSON.parse(localStorage.getItem('sakumahasiswa_expenses')) || [];
+            
+            // Donut Chart
+            const categories = {};
+            expenses.forEach(e => {
+                categories[e.kategori] = (categories[e.kategori] || 0) + e.jumlah;
+            });
+
+            const colors = {
+                textColor: getChartColors().textColor,
+                gridColor: getChartColors().gridColor
+            };
+
+            if (doughnutChart) doughnutChart.destroy();
+            const dCtx = document.getElementById('doughnutChart').getContext('2d');
+            doughnutChart = new Chart(dCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(categories),
+                    datasets: [{
+                        data: Object.values(categories),
+                        backgroundColor: ['#10b981', '#0ea5e9', '#6366f1', '#f59e0b', '#64748b'],
+                        borderColor: document.documentElement.classList.contains('dark') ? '#1e293b' : '#ffffff',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { color: colors.textColor, font: { size: 12 } }
+                        }
+                    }
+                }
+            });
+
+            // Line Chart
+            const dateGroups = {};
+            for (let i = 6; i >= 0; i--) {
+                const d = new Date();
+                d.setDate(d.getDate() - i);
+                const dateStr = d.toISOString().split('T')[0];
+                dateGroups[dateStr] = 0;
+            }
+
+            expenses.forEach(e => {
+                if (dateGroups[e.tanggal] !== undefined) {
+                    dateGroups[e.tanggal] += e.jumlah;
+                }
+            });
+
+            const labels = Object.keys(dateGroups).map(dt => {
+                const [y, m, d] = dt.split('-');
+                return d + '/' + m;
+            });
+
+            if (lineChart) lineChart.destroy();
+            const lCtx = document.getElementById('lineChart').getContext('2d');
+            lineChart = new Chart(lCtx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Pengeluaran Harian',
+                        data: Object.values(dateGroups),
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { labels: { color: colors.textColor } }
+                    },
+                    scales: {
+                        y: {
+                            ticks: { color: colors.textColor },
+                            grid: { color: colors.gridColor }
+                        },
+                        x: {
+                            ticks: { color: colors.textColor },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+
+            // Bar Chart
+            if (barChart) barChart.destroy();
+            const bCtx = document.getElementById('barChart').getContext('2d');
+            barChart = new Chart(bCtx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Pengeluaran',
+                        data: Object.values(dateGroups),
+                        backgroundColor: '#0ea5e9',
+                        borderColor: '#0369a1',
+                        borderWidth: 1,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { labels: { color: colors.textColor } }
+                    },
+                    scales: {
+                        y: {
+                            ticks: { color: colors.textColor },
+                            grid: { color: colors.gridColor }
+                        },
+                        x: {
+                            ticks: { color: colors.textColor },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+
+            // Update Insights
+            const sorted = [...expenses].sort((a, b) => b.jumlah - a.jumlah);
+            document.getElementById('insightMax').textContent = sorted[0] ? sorted[0].nama + ' (Rp ' + sorted[0].jumlah.toLocaleString('id-ID') + ')' : '-';
+            document.getElementById('insightMin').textContent = sorted[sorted.length - 1] ? sorted[sorted.length - 1].nama + ' (Rp ' + sorted[sorted.length - 1].jumlah.toLocaleString('id-ID') + ')' : '-';
+
+            const maxCategory = Object.entries(categories).sort((a, b) => b[1] - a[1])[0];
+            document.getElementById('insightCategory').textContent = maxCategory ? maxCategory[0] : '-';
+
+            const total = expenses.reduce((sum, e) => sum + e.jumlah, 0);
+            const days = expenses.length > 0 ? expenses.length : 1;
+            document.getElementById('insightAverage').textContent = 'Rp ' + (total / days).toLocaleString('id-ID', { maximumFractionDigits: 0 });
+        }
+
+        function handleLogout() {
+            if (confirm('Logout?')) {
+                localStorage.removeItem('sakumahasiswa_user');
+                window.location.href = '../index.html';
+            }
+        }
+
+        updateCharts();
+    </script>
+</body>
+</html>

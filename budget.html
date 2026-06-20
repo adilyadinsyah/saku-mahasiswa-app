@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Budget - SakuMahasiswa</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .sidebar { transition: transform 0.3s ease; }
+        .sidebar.hidden { transform: translateX(-100%); }
+        @media (max-width: 768px) {
+            .sidebar { position: fixed; left: 0; top: 0; height: 100vh; z-index: 30; width: 250px; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100">
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar w-64 bg-white dark:bg-slate-800 border-r border-slate-200 dark:border-slate-700 fixed left-0 top-0 h-screen overflow-y-auto z-40">
+        <div class="p-6 border-b border-slate-200 dark:border-slate-700">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-600 flex items-center justify-center text-white">
+                    <i class="fa-solid fa-wallet text-lg"></i>
+                </div>
+                <span class="text-lg font-bold bg-gradient-to-r from-emerald-600 to-teal-500 bg-clip-text text-transparent">SakuMahasiswa</span>
+            </div>
+        </div>
+
+        <nav class="p-4 space-y-2">
+            <a href="dashboard.html" class="flex items-center space-x-3 px-4 py-3 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg">
+                <i class="fa-solid fa-chart-pie w-5"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="expense.html" class="flex items-center space-x-3 px-4 py-3 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg">
+                <i class="fa-solid fa-money-bill w-5"></i>
+                <span>Pengeluaran</span>
+            </a>
+            <a href="#" class="flex items-center space-x-3 px-4 py-3 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 dark:text-emerald-400 rounded-lg font-medium">
+                <i class="fa-solid fa-sliders w-5"></i>
+                <span>Budget</span>
+            </a>
+            <a href="goal.html" class="flex items-center space-x-3 px-4 py-3 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg">
+                <i class="fa-solid fa-bullseye w-5"></i>
+                <span>Target Keuangan</span>
+            </a>
+            <a href="analytics.html" class="flex items-center space-x-3 px-4 py-3 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg">
+                <i class="fa-solid fa-chart-line w-5"></i>
+                <span>Statistik</span>
+            </a>
+            <div class="my-4 border-t border-slate-200 dark:border-slate-700"></div>
+            <button onclick="handleLogout()" class="w-full flex items-center space-x-3 px-4 py-3 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-lg">
+                <i class="fa-solid fa-right-from-bracket w-5"></i>
+                <span>Logout</span>
+            </button>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="ml-0 md:ml-64 min-h-screen bg-slate-50 dark:bg-slate-900">
+        <header class="sticky top-0 z-20 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-6 py-4 flex items-center justify-between">
+            <button onclick="toggleSidebar()" class="md:hidden p-2 text-slate-600 dark:text-slate-300">
+                <i class="fa-solid fa-bars text-xl"></i>
+            </button>
+            <h1 class="text-2xl font-bold">Pengaturan Budget</h1>
+            <button id="themeToggle" class="p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl">
+                <i class="fa-solid fa-moon dark:hidden"></i>
+                <i class="fa-solid fa-sun hidden dark:inline"></i>
+            </button>
+        </header>
+
+        <div class="p-6 max-w-7xl mx-auto">
+            <!-- Budget Cards Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <!-- Budget Bulanan -->
+                <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-200 dark:border-slate-700 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold uppercase text-slate-400">Budget Bulanan</span>
+                        <div class="w-10 h-10 rounded-lg bg-blue-100 dark:bg-blue-950/50 text-blue-600 flex items-center justify-center">
+                            <i class="fa-solid fa-target"></i>
+                        </div>
+                    </div>
+                    <p id="budgetAmount" class="text-3xl font-black">Rp 0</p>
+                </div>
+
+                <!-- Budget Terpakai -->
+                <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-200 dark:border-slate-700 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold uppercase text-slate-400">Terpakai</span>
+                        <div class="w-10 h-10 rounded-lg bg-rose-100 dark:bg-rose-950/50 text-rose-600 flex items-center justify-center">
+                            <i class="fa-solid fa-arrow-trend-up"></i>
+                        </div>
+                    </div>
+                    <p id="budgetUsed" class="text-3xl font-black">Rp 0</p>
+                </div>
+
+                <!-- Sisa Budget -->
+                <div class="bg-gradient-to-br from-emerald-500 to-teal-600 text-white rounded-2xl p-6 shadow-lg">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold uppercase text-emerald-100">Sisa Budget</span>
+                        <div class="w-10 h-10 rounded-lg bg-emerald-400/30">
+                            <i class="fa-solid fa-piggy-bank flex items-center justify-center h-full"></i>
+                        </div>
+                    </div>
+                    <p id="budgetRemaining" class="text-3xl font-black">Rp 0</p>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-200 dark:border-slate-700 shadow-sm mb-8">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold">Progress Budget</h3>
+                    <span id="budgetPercent" class="text-2xl font-black text-slate-900 dark:text-white">0%</span>
+                </div>
+                <div class="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-5 overflow-hidden">
+                    <div id="budgetBar" class="bg-gradient-to-r from-emerald-500 to-teal-600 h-full rounded-full transition-all duration-500" style="width: 0%;"></div>
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-3">Status: <span id="budgetStatus" class="font-bold text-emerald-600 dark:text-emerald-400">Aman</span></p>
+            </div>
+
+            <!-- Set Budget Form -->
+            <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-200 dark:border-slate-700 shadow-sm">
+                <h3 class="text-lg font-bold mb-6">Atur Budget Bulanan</h3>
+                
+                <form id="budgetForm" onsubmit="handleBudgetSubmit(event)" class="max-w-md">
+                    <div class="mb-6">
+                        <label for="budgetInput" class="block text-sm font-semibold mb-2">Jumlah Budget Bulanan (Rp)</label>
+                        <input type="number" id="budgetInput" required min="10000" placeholder="1500000" class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none dark:text-white">
+                    </div>
+
+                    <div class="p-4 bg-amber-50 dark:bg-amber-950/20 border border-amber-100 dark:border-amber-900/50 rounded-xl mb-6">
+                        <p class="text-sm text-amber-900 dark:text-amber-300">
+                            <i class="fa-solid fa-circle-info mr-2"></i>
+                            Sistem akan memberikan peringatan saat budget mencapai 80%
+                        </p>
+                    </div>
+
+                    <button type="submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl transition">
+                        Simpan Budget
+                    </button>
+                </form>
+            </div>
+
+            <!-- Status Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mt-8">
+                <div class="p-4 rounded-xl bg-green-50 dark:bg-green-950/20 border border-green-100 dark:border-green-900/50 text-center">
+                    <i class="fa-solid fa-check-circle text-2xl text-green-600 dark:text-green-400 mb-2 block"></i>
+                    <p class="font-bold text-green-900 dark:text-green-300">Aman</p>
+                    <p class="text-xs text-green-700 dark:text-green-400">Budget < 80%</p>
+                </div>
+                <div class="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/20 border border-amber-100 dark:border-amber-900/50 text-center">
+                    <i class="fa-solid fa-triangle-exclamation text-2xl text-amber-600 dark:text-amber-400 mb-2 block"></i>
+                    <p class="font-bold text-amber-900 dark:text-amber-300">Waspada</p>
+                    <p class="text-xs text-amber-700 dark:text-amber-400">Budget 80-100%</p>
+                </div>
+                <div class="p-4 rounded-xl bg-red-50 dark:bg-red-950/20 border border-red-100 dark:border-red-900/50 text-center">
+                    <i class="fa-solid fa-circle-xmark text-2xl text-red-600 dark:text-red-400 mb-2 block"></i>
+                    <p class="font-bold text-red-900 dark:text-red-300">Bahaya</p>
+                    <p class="text-xs text-red-700 dark:text-red-400">Budget > 100%</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        if (localStorage.getItem('theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+        }
+
+        document.getElementById('themeToggle').addEventListener('click', function() {
+            document.documentElement.classList.toggle('dark');
+            localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+        });
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('hidden');
+        }
+
+        function updateBudgetDisplay() {
+            const budget = parseFloat(localStorage.getItem('sakumahasiswa_budget')) || 1500000;
+            const expenses = JSON.parse(localStorage.getItem('sakumahasiswa_expenses')) || [];
+            const used = expenses.reduce((sum, e) => sum + e.jumlah, 0);
+            const remaining = budget - used;
+            const percent = (used / budget) * 100;
+
+            document.getElementById('budgetAmount').textContent = 'Rp ' + budget.toLocaleString('id-ID');
+            document.getElementById('budgetUsed').textContent = 'Rp ' + used.toLocaleString('id-ID');
+            document.getElementById('budgetRemaining').textContent = 'Rp ' + Math.max(0, remaining).toLocaleString('id-ID');
+            document.getElementById('budgetPercent').textContent = Math.min(100, percent).toFixed(0) + '%';
+            document.getElementById('budgetBar').style.width = Math.min(100, percent) + '%';
+            
+            let status = '✅ Aman';
+            if (percent > 100) status = '🚨 Bahaya';
+            else if (percent > 80) status = '⚠️ Waspada';
+            document.getElementById('budgetStatus').textContent = status;
+
+            document.getElementById('budgetInput').value = budget;
+        }
+
+        function handleBudgetSubmit(event) {
+            event.preventDefault();
+            const budget = parseFloat(document.getElementById('budgetInput').value);
+            if (budget < 10000) {
+                alert('Budget minimal Rp 10.000');
+                return;
+            }
+            localStorage.setItem('sakumahasiswa_budget', budget.toString());
+            updateBudgetDisplay();
+            alert('Budget berhasil disimpan!');
+        }
+
+        function handleLogout() {
+            if (confirm('Logout?')) {
+                localStorage.removeItem('sakumahasiswa_user');
+                window.location.href = '../index.html';
+            }
+        }
+
+        updateBudgetDisplay();
+    </script>
+</body>
+</html>

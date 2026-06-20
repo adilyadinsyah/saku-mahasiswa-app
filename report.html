@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Laporan Keuangan - SakuMahasiswa</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>body{font-family:Inter, sans-serif} .sidebar{transition:transform .3s}</style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100">
+  <!-- Sidebar (reuse) -->
+  <aside class="sidebar w-64 bg-white dark:bg-slate-800 border-r border-slate-200 dark:border-slate-700 fixed left-0 top-0 h-screen p-6">
+    <div class="flex items-center space-x-3 mb-6">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-600 flex items-center justify-center text-white"><i class="fa-solid fa-wallet"></i></div>
+      <div class="font-bold">SakuMahasiswa</div>
+    </div>
+    <nav class="space-y-2">
+      <a href="dashboard.html" class="block px-4 py-2 rounded hover:bg-slate-100 dark:hover:bg-slate-700">Dashboard</a>
+      <a href="expense.html" class="block px-4 py-2 rounded">Pengeluaran</a>
+      <a href="budget.html" class="block px-4 py-2 rounded">Budget</a>
+      <a href="goal.html" class="block px-4 py-2 rounded">Target</a>
+      <a href="analytics.html" class="block px-4 py-2 rounded">Statistik</a>
+      <a href="#" class="block px-4 py-2 rounded bg-emerald-50 dark:bg-emerald-950/30">Laporan</a>
+      <a href="profile.html" class="block px-4 py-2 rounded">Profil</a>
+      <div class="mt-6 border-t pt-4">
+        <button onclick="handleLogout()" class="w-full text-left px-4 py-2 text-rose-600">Logout</button>
+      </div>
+    </nav>
+  </aside>
+
+  <main class="ml-0 md:ml-64 p-6 max-w-7xl mx-auto">
+    <header class="flex items-center justify-between mb-6">
+      <h1 class="text-2xl font-bold">Laporan Keuangan</h1>
+      <div class="space-x-2">
+        <button onclick="exportPDF()" class="px-4 py-2 bg-emerald-600 text-white rounded">Export PDF</button>
+        <button onclick="exportExcel()" class="px-4 py-2 bg-blue-600 text-white rounded">Export Excel</button>
+        <button onclick="window.print()" class="px-4 py-2 bg-slate-200 dark:bg-slate-700 rounded">Print Report</button>
+      </div>
+    </header>
+
+    <!-- Summary -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+      <div class="p-6 bg-white dark:bg-slate-800 rounded shadow">
+        <p class="text-xs text-slate-500">Total Budget</p>
+        <p id="repBudget" class="text-2xl font-bold mt-2">Rp 0</p>
+      </div>
+      <div class="p-6 bg-white dark:bg-slate-800 rounded shadow">
+        <p class="text-xs text-slate-500">Total Pengeluaran</p>
+        <p id="repSpending" class="text-2xl font-bold mt-2">Rp 0</p>
+      </div>
+      <div class="p-6 bg-white dark:bg-slate-800 rounded shadow">
+        <p class="text-xs text-slate-500">Sisa Dana</p>
+        <p id="repRemaining" class="text-2xl font-bold mt-2">Rp 0</p>
+      </div>
+      <div class="p-6 bg-white dark:bg-slate-800 rounded shadow">
+        <p class="text-xs text-slate-500">Jumlah Transaksi</p>
+        <p id="repCount" class="text-2xl font-bold mt-2">0</p>
+      </div>
+    </div>
+
+    <!-- Charts & Table -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+      <div class="bg-white dark:bg-slate-800 p-6 rounded shadow">
+        <h3 class="font-bold mb-3">Grafik Ringkasan</h3>
+        <div class="h-64"><canvas id="repDonut"></canvas></div>
+      </div>
+      <div class="bg-white dark:bg-slate-800 p-6 rounded shadow">
+        <h3 class="font-bold mb-3">Tren Pengeluaran (7 hari)</h3>
+        <div class="h-64"><canvas id="repLine"></canvas></div>
+      </div>
+    </div>
+
+    <div class="bg-white dark:bg-slate-800 p-6 rounded shadow">
+      <h3 class="font-bold mb-4">Tabel Detail Transaksi</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="text-xs text-slate-500 uppercase">
+            <tr>
+              <th class="px-3 py-2">Tanggal</th>
+              <th class="px-3 py-2">Kategori</th>
+              <th class="px-3 py-2">Deskripsi</th>
+              <th class="px-3 py-2 text-right">Jumlah</th>
+            </tr>
+          </thead>
+          <tbody id="repTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function formatRupiah(v){return new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',minimumFractionDigits:0}).format(v)}
+
+    function loadReport(){
+      const expenses = JSON.parse(localStorage.getItem('sakumahasiswa_expenses'))||[];
+      const budget = parseFloat(localStorage.getItem('sakumahasiswa_budget'))||1500000;
+      const total = expenses.reduce((s,e)=>s+e.jumlah,0);
+      document.getElementById('repBudget').textContent = formatRupiah(budget);
+      document.getElementById('repSpending').textContent = formatRupiah(total);
+      document.getElementById('repRemaining').textContent = formatRupiah(Math.max(0,budget-total));
+      document.getElementById('repCount').textContent = expenses.length;
+
+      // table
+      const tbody = document.getElementById('repTable');
+      tbody.innerHTML = expenses.sort((a,b)=>new Date(b.tanggal)-new Date(a.tanggal)).map(e=>`<tr><td class="px-3 py-2">${new Date(e.tanggal).toLocaleDateString('id-ID')}</td><td class="px-3 py-2">${e.kategori}</td><td class="px-3 py-2">${e.nama}</td><td class="px-3 py-2 text-right">${formatRupiah(e.jumlah)}</td></tr>`).join('')
+
+      // charts
+      const categories = {};
+      for(const e of expenses) categories[e.kategori]=(categories[e.kategori]||0)+e.jumlah;
+      const ctxD = document.getElementById('repDonut').getContext('2d');
+      if(window.repDonut) window.repDonut.destroy();
+      window.repDonut = new Chart(ctxD,{type:'doughnut',data:{labels:Object.keys(categories),datasets:[{data:Object.values(categories),backgroundColor:['#10b981','#0ea5e9','#6366f1','#f59e0b','#7c3aed']}]} });
+
+      const dateGroups={}; for(let i=6;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);dateGroups[d.toISOString().split('T')[0]]=0}
+      expenses.forEach(e=>{ if(dateGroups[e.tanggal]!==undefined) dateGroups[e.tanggal]+=e.jumlah });
+      const ctxL=document.getElementById('repLine').getContext('2d'); if(window.repLine) window.repLine.destroy();
+      window.repLine=new Chart(ctxL,{type:'line',data:{labels:Object.keys(dateGroups).map(dt=>{const p=dt.split('-');return p[2]+'/'+p[1]}),datasets:[{label:'Pengeluaran',data:Object.values(dateGroups),borderColor:'#10b981',backgroundColor:'rgba(16,185,129,0.1)',fill:true}]},options:{responsive:true}});
+    }
+
+    function exportExcel(){
+      const expenses = JSON.parse(localStorage.getItem('sakumahasiswa_expenses'))||[];
+      let csv = 'Tanggal,Kategori,Deskripsi,Jumlah\n';
+      expenses.forEach(e=>{csv+=`${e.tanggal},"${e.kategori}","${e.nama}",${e.jumlah}\n`});
+      const blob = new Blob([csv],{type:'text/csv'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href=url; a.download='laporan_pengeluaran.csv'; a.click(); URL.revokeObjectURL(url);
+    }
+
+    function exportPDF(){
+      // Simple printable window for PDF export
+      const w = window.open('','_blank');
+      const html = `<html><head><title>Laporan Keuangan</title></head><body>${document.querySelector('main').innerHTML}</body></html>`;
+      w.document.write(html); w.document.close(); w.print();
+    }
+
+    function handleLogout(){ if(confirm('Logout?')){ localStorage.removeItem('sakumahasiswa_user'); window.location.href='../index.html' } }
+
+    loadReport();
+  </script>
+</body>
+</html>

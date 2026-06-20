@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar - SakuMahasiswa</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            200: '#bbf7d0',
+                            300: '#86efac',
+                            400: '#4ade80',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Google Fonts & FontAwesome Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        
+        /* Gradient Background */
+        .gradient-bg {
+            background: linear-gradient(135deg, #f0fdf4 0%, #e0f2fe 100%);
+        }
+        
+        .dark .gradient-bg {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        }
+        
+        /* Floating Animation */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        /* Smooth transitions */
+        input, button {
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 min-h-screen flex flex-col">
+
+    <!-- Navbar Mini -->
+    <header class="sticky top-0 z-40 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <!-- Brand Logo -->
+            <a href="../index.html" class="flex items-center space-x-3 cursor-pointer hover:opacity-80 transition">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-md shadow-emerald-500/20">
+                    <i class="fa-solid fa-wallet text-lg"></i>
+                </div>
+                <div>
+                    <span class="text-xl font-bold bg-gradient-to-r from-emerald-600 to-teal-500 bg-clip-text text-transparent dark:from-emerald-400 dark:to-teal-300">SakuMahasiswa</span>
+                </div>
+            </a>
+
+            <!-- Theme Toggle -->
+            <button id="themeToggle" class="p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition">
+                <i class="fa-solid fa-moon dark:hidden"></i>
+                <i class="fa-solid fa-sun hidden dark:inline"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow flex items-center justify-center px-4 py-8">
+        <div class="w-full max-w-4xl">
+            
+            <!-- Register Header -->
+            <div class="text-center mb-8">
+                <h1 class="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white mb-2">
+                    Mulai Kelola Keuangan Anda 💰
+                </h1>
+                <p class="text-slate-500 dark:text-slate-400">
+                    Buat akun SakuMahasiswa dan mulai catat pengeluaran Anda sekarang
+                </p>
+            </div>
+
+            <!-- Register Form -->
+            <form id="registerForm" onsubmit="handleRegister(event)" class="max-w-2xl mx-auto">
+                
+                <!-- Section 1: Personal Info -->
+                <div class="bg-white dark:bg-slate-800 rounded-2xl p-8 border border-slate-200 dark:border-slate-700 shadow-sm mb-6">
+                    <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-6 flex items-center space-x-2">
+                        <i class="fa-solid fa-user text-emerald-600"></i>
+                        <span>Informasi Pribadi</span>
+                    </h2>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <!-- Full Name -->
+                        <div class="sm:col-span-2">
+                            <label for="fullname" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                                Nama Lengkap <span class="text-rose-500">*</span>
+                            </label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                                    <i class="fa-solid fa-user text-sm"></i>
+                                </span>
+                                <input 
+                                    type="text" 
+                                    id="fullname"
+                                    required 
+                                    placeholder="Budi Santoso"
+                                    class="w-full pl-10 pr-4 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none dark:text-white transition-all"
+                                >
+                            </div>
+                        </div>
+
+                        <!-- Email -->
+                        <div>
+                            <label for="email" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                                Email Mahasiswa <span class="text-rose-500">*</span>
+                            </label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                                    <i class="fa-solid fa-envelope text-sm"></i>
+                                </span>
+                                <input 
+                                    type="email" 
+                                    id="email"
+                                    required 
+                                    placeholder="budi@student.ac.id"
+                                    class="w-full pl-10 pr-4 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none dark:text-white transition-all"
+                                >
+                            </div>
+                        </div>
+
+                        <!-- Phone Number -->
+                        <div>
+                            <label for="phone" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                                Nomor Telepon <span class="text-rose-500">*</span>
+                            </label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                                    <i class="fa-solid fa-phone text-sm"></i>
+                                </span>
+                                <input 
+                                    type="tel" 
+                                    id="phone"
+                                    required 
+                                    placeholder="081234567890"
+                                    class="w-full pl-10 pr-4 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none dark:text-white transition-all"
+                                >
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 2: Academic Info -->
+                <div class="bg-white dark:bg-slate-800 rounded-2xl p-8 border border-slate-200 dark:border-slate-700 shadow-sm mb-6">
+                    <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-6 flex items-center space-x-2">
+                        <i class="fa-solid fa-graduation-cap text-emerald-600"></i>
+                        <span>Informasi Akademik</span>
+                    </h2>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <!-- University -->
+                        <div>
+                            <label for="university" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                                Universitas <span class="text-rose-500">*</span>
+                            </label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                                    <i class="fa-solid fa-building text-sm"></i>
+                                </span>
+                                <input 
+                                    type="text" 
+                                    id="university"
+                                    required 
+                                    placeholder="Universitas Indonesia"
+                                    class="w-full pl-10 pr-4 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none dark:text-white transition-all"
+                                >
+                            </div>
+                        </div>
+
+                        <!-- Program Studi -->
+                        <div>
+                            <label for="program" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                                Program Studi <span class="text-rose-500">*</span>
+                            </label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                                    <i class="fa-solid fa-book text-sm"></i>
+                                </span>
+                                <input 
+                                    type="text" 
+                                    id="program"
+                                    required 
+                                    placeholder="Teknik Informatika"
+                                    class="w-full pl-10 pr-4 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none dark:text-white transition-all"
+                                >
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 3: Security Info -->
+                <div class="bg-white dark:bg-slate-800 rounded-2xl p-8 border border-slate-200 dark:border-slate-700 shadow-sm mb-6">
+                    <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-6 flex items-center space-x-2">
+                        <i class="fa-solid fa-lock text-emerald-600"></i>
+                        <span>Keamanan Akun</span>
+                    </h2>
+
+                    <div class="space-y-5">
+                        <!-- Password -->
+                        <div>
+                            <label for="password" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                                Kata Sandi <span class="text-rose-500">*</span>
+                            </label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                                    <i class="fa-solid fa-lock text-sm"></i>
+                                </span>
+                                <input 
+                                    type="password" 
+                                    id="password"
+                                    required 
+                                    placeholder="••••••••"
+                                    class="w-full pl-10 pr-4 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none dark:text-white transition-all"
+                                >
+                            </div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">Minimal 8 karakter, kombinasi huruf dan angka</p>
+                        </div>
+
+                        <!-- Confirm Password -->
+                        <div>
+                            <label for="confirm_password" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                                Konfirmasi Kata Sandi <span class="text-rose-500">*</span>
+                            </label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                                    <i class="fa-solid fa-lock text-sm"></i>
+                                </span>
+                                <input 
+                                    type="password" 
+                                    id="confirm_password"
+                                    required 
+                                    placeholder="••••••••"
+                                    class="w-full pl-10 pr-4 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none dark:text-white transition-all"
+                                >
+                            </div>
+                        </div>
+
+                        <!-- Terms & Conditions -->
+                        <label class="flex items-start space-x-3 cursor-pointer">
+                            <input type="checkbox" required class="mt-1 rounded border-slate-300 dark:border-slate-600 text-emerald-600">
+                            <span class="text-sm text-slate-600 dark:text-slate-400">
+                                Saya setuju dengan <a href="#" class="text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 font-semibold">Syarat & Ketentuan</a> dan <a href="#" class="text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 font-semibold">Kebijakan Privasi</a>
+                            </span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <button 
+                    type="submit"
+                    class="w-full py-3 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-semibold rounded-xl transition-all shadow-lg shadow-emerald-500/30 hover:shadow-emerald-500/50 transform hover:-translate-y-0.5 mb-4"
+                >
+                    <i class="fa-solid fa-check mr-2"></i> Buat Akun Sekarang
+                </button>
+
+                <!-- Login Link -->
+                <p class="text-center text-slate-600 dark:text-slate-400">
+                    Sudah punya akun? 
+                    <a href="login.html" class="text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300 font-semibold transition">
+                        Login di sini
+                    </a>
+                </p>
+            </form>
+        </div>
+    </main>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="fixed top-4 right-4 z-50 space-y-2 max-w-sm pointer-events-none"></div>
+
+    <!-- Script -->
+    <script>
+        // Theme Toggle
+        document.getElementById('themeToggle').addEventListener('click', function() {
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+            }
+        });
+
+        // Load theme
+        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        }
+
+        // Toast Notification
+        function showToast(title, message, type = 'success') {
+            const container = document.getElementById("toastContainer");
+            const toast = document.createElement("div");
+            toast.className = "p-4 rounded-xl border shadow-lg flex items-start space-x-3 pointer-events-auto transform translate-y-2 opacity-0 transition-all duration-300 max-w-sm bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700";
+            
+            let iconColorClass = "text-emerald-500";
+            let icon = "fa-circle-check";
+            
+            if (type === 'error') {
+                iconColorClass = "text-rose-500";
+                icon = "fa-circle-exclamation";
+            }
+
+            toast.innerHTML = `
+                <div class="flex-shrink-0 mt-0.5 ${iconColorClass}">
+                    <i class="fa-solid ${icon} text-lg"></i>
+                </div>
+                <div class="flex-grow">
+                    <h5 class="font-bold text-sm">${title}</h5>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${message}</p>
+                </div>
+            `;
+
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 50);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-[-10px]');
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        // Handle Register
+        function handleRegister(event) {
+            event.preventDefault();
+            
+            const fullname = document.getElementById('fullname').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirm_password').value;
+            const phone = document.getElementById('phone').value;
+            const university = document.getElementById('university').value;
+            const program = document.getElementById('program').value;
+
+            // Validations
+            if (!fullname || !email || !password || !confirmPassword || !phone || !university || !program) {
+                showToast("Validasi Error", "Mohon isi semua field yang diperlukan", "error");
+                return;
+            }
+
+            if (password.length < 8) {
+                showToast("Password Lemah", "Kata sandi harus minimal 8 karakter", "error");
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                showToast("Password Tidak Cocok", "Kata sandi dan konfirmasi harus sama", "error");
+                return;
+            }
+
+            // Save to localStorage
+            const user = { 
+                name: fullname, 
+                email, 
+                phone, 
+                university, 
+                program,
+                joinDate: new Date().toISOString()
+            };
+            localStorage.setItem("sakumahasiswa_user", JSON.stringify(user));
+            
+            showToast("Daftar Berhasil", `Selamat datang, ${fullname}! Silakan login ke akun Anda.`);
+            
+            setTimeout(() => {
+                window.location.href = 'login.html';
+            }, 1500);
+        }
+    </script>
+</body>
+</html>

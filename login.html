@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - SakuMahasiswa</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            200: '#bbf7d0',
+                            300: '#86efac',
+                            400: '#4ade80',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Google Fonts & FontAwesome Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        
+        /* Gradient Background */
+        .gradient-bg {
+            background: linear-gradient(135deg, #f0fdf4 0%, #e0f2fe 100%);
+        }
+        
+        .dark .gradient-bg {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        }
+        
+        /* Floating Animation */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        /* Smooth transitions */
+        input, button {
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 min-h-screen flex flex-col">
+
+    <!-- Navbar Mini -->
+    <header class="sticky top-0 z-40 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <!-- Brand Logo -->
+            <a href="../index.html" class="flex items-center space-x-3 cursor-pointer hover:opacity-80 transition">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-md shadow-emerald-500/20">
+                    <i class="fa-solid fa-wallet text-lg"></i>
+                </div>
+                <div>
+                    <span class="text-xl font-bold bg-gradient-to-r from-emerald-600 to-teal-500 bg-clip-text text-transparent dark:from-emerald-400 dark:to-teal-300">SakuMahasiswa</span>
+                </div>
+            </a>
+
+            <!-- Theme Toggle -->
+            <button id="themeToggle" class="p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition">
+                <i class="fa-solid fa-moon dark:hidden"></i>
+                <i class="fa-solid fa-sun hidden dark:inline"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow flex items-center justify-center px-4 py-12">
+        <div class="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+            
+            <!-- Left Side - Illustration -->
+            <div class="hidden lg:flex flex-col items-center justify-center">
+                <div class="relative w-full max-w-md">
+                    <!-- Floating Elements -->
+                    <div class="absolute top-0 left-0 w-32 h-32 bg-emerald-200 dark:bg-emerald-900/30 rounded-full blur-3xl opacity-50 animate-float"></div>
+                    <div class="absolute bottom-0 right-0 w-40 h-40 bg-teal-200 dark:bg-teal-900/30 rounded-full blur-3xl opacity-50 animate-float" style="animation-delay: 1s;"></div>
+                    
+                    <!-- Premium Card -->
+                    <div class="relative z-10 bg-white dark:bg-slate-800 rounded-3xl p-8 shadow-2xl border border-slate-200 dark:border-slate-700">
+                        <!-- Card Header -->
+                        <div class="flex items-center space-x-2 mb-6">
+                            <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                            <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+                            <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                        </div>
+                        
+                        <!-- Dashboard Preview -->
+                        <div class="space-y-4">
+                            <div class="h-2 bg-slate-200 dark:bg-slate-700 rounded-full w-3/4"></div>
+                            <div class="h-12 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-lg opacity-80"></div>
+                            <div class="grid grid-cols-3 gap-3">
+                                <div class="h-20 bg-slate-100 dark:bg-slate-700 rounded-lg"></div>
+                                <div class="h-20 bg-slate-100 dark:bg-slate-700 rounded-lg"></div>
+                                <div class="h-20 bg-slate-100 dark:bg-slate-700 rounded-lg"></div>
+                            </div>
+                            <div class="h-32 bg-slate-100 dark:bg-slate-700 rounded-lg"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Text -->
+                <h2 class="text-2xl font-bold text-center mt-12 text-slate-900 dark:text-white">
+                    Kelola Uang Saku Lebih Cerdas
+                </h2>
+                <p class="text-center text-slate-500 dark:text-slate-400 mt-3 max-w-sm leading-relaxed">
+                    Catat pengeluaran, pantau budget, dan analisis pola keuangan Anda dalam satu platform.
+                </p>
+            </div>
+
+            <!-- Right Side - Login Form -->
+            <div class="w-full max-w-md mx-auto">
+                <!-- Form Header -->
+                <div class="text-center mb-8">
+                    <h1 class="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white mb-2">
+                        Selamat Datang Kembali 👋
+                    </h1>
+                    <p class="text-slate-500 dark:text-slate-400">
+                        Login ke akun SakuMahasiswa Anda
+                    </p>
+                </div>
+
+                <!-- Login Form -->
+                <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-5">
+                    <!-- Email Field -->
+                    <div>
+                        <label for="email" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                            Email Mahasiswa
+                        </label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                                <i class="fa-solid fa-envelope text-sm"></i>
+                            </span>
+                            <input 
+                                type="email" 
+                                id="email"
+                                required 
+                                placeholder="budi@student.ac.id"
+                                class="w-full pl-10 pr-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none dark:text-white transition-all"
+                            >
+                        </div>
+                    </div>
+
+                    <!-- Password Field -->
+                    <div>
+                        <label for="password" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                            Kata Sandi
+                        </label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                                <i class="fa-solid fa-lock text-sm"></i>
+                            </span>
+                            <input 
+                                type="password" 
+                                id="password"
+                                required 
+                                placeholder="••••••••"
+                                class="w-full pl-10 pr-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none dark:text-white transition-all"
+                            >
+                        </div>
+                    </div>
+
+                    <!-- Remember Me & Forgot Password -->
+                    <div class="flex items-center justify-between text-sm">
+                        <label class="flex items-center space-x-2 cursor-pointer">
+                            <input type="checkbox" checked class="rounded border-slate-300 dark:border-slate-600 text-emerald-600">
+                            <span class="text-slate-600 dark:text-slate-400">Ingat saya</span>
+                        </label>
+                        <a href="#" class="text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300 font-medium transition">
+                            Lupa password?
+                        </a>
+                    </div>
+
+                    <!-- Login Button -->
+                    <button 
+                        type="submit"
+                        class="w-full py-3 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-semibold rounded-xl transition-all shadow-lg shadow-emerald-500/30 hover:shadow-emerald-500/50 transform hover:-translate-y-0.5"
+                    >
+                        <i class="fa-solid fa-right-to-bracket mr-2"></i> Masuk ke Akun
+                    </button>
+
+                    <!-- Divider -->
+                    <div class="relative my-6">
+                        <div class="absolute inset-0 flex items-center">
+                            <div class="w-full border-t border-slate-200 dark:border-slate-700"></div>
+                        </div>
+                        <div class="relative flex justify-center text-sm">
+                            <span class="px-2 bg-slate-50 dark:bg-slate-900 text-slate-500">Atau</span>
+                        </div>
+                    </div>
+
+                    <!-- Google Login Button -->
+                    <button 
+                        type="button"
+                        onclick="alert('Google login akan segera tersedia!')"
+                        class="w-full py-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-semibold rounded-xl hover:bg-slate-50 dark:hover:bg-slate-700 transition-all flex items-center justify-center space-x-2"
+                    >
+                        <i class="fa-brands fa-google text-red-500"></i>
+                        <span>Login dengan Google</span>
+                    </button>
+                </form>
+
+                <!-- Register Link -->
+                <p class="text-center text-slate-600 dark:text-slate-400 mt-6">
+                    Belum punya akun? 
+                    <a href="register.html" class="text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300 font-semibold transition">
+                        Daftar Sekarang
+                    </a>
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="fixed top-4 right-4 z-50 space-y-2 max-w-sm pointer-events-none"></div>
+
+    <!-- Script -->
+    <script>
+        // Theme Toggle
+        document.getElementById('themeToggle').addEventListener('click', function() {
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+            }
+        });
+
+        // Load theme
+        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        }
+
+        // Toast Notification
+        function showToast(title, message, type = 'success') {
+            const container = document.getElementById("toastContainer");
+            const toast = document.createElement("div");
+            toast.className = "p-4 rounded-xl border shadow-lg flex items-start space-x-3 pointer-events-auto transform translate-y-2 opacity-0 transition-all duration-300 max-w-sm bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700";
+            
+            let iconColorClass = "text-emerald-500";
+            let icon = "fa-circle-check";
+            
+            if (type === 'error') {
+                iconColorClass = "text-rose-500";
+                icon = "fa-circle-exclamation";
+            }
+
+            toast.innerHTML = `
+                <div class="flex-shrink-0 mt-0.5 ${iconColorClass}">
+                    <i class="fa-solid ${icon} text-lg"></i>
+                </div>
+                <div class="flex-grow">
+                    <h5 class="font-bold text-sm">${title}</h5>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${message}</p>
+                </div>
+            `;
+
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 50);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-[-10px]');
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        // Handle Login
+        function handleLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            if (!email || !password) {
+                showToast("Validasi Error", "Mohon isi email dan password", "error");
+                return;
+            }
+
+            const nameFromEmail = email.split('@')[0];
+            const capitalizedName = nameFromEmail.charAt(0).toUpperCase() + nameFromEmail.slice(1);
+            
+            const user = { name: capitalizedName, email };
+            localStorage.setItem("sakumahasiswa_user", JSON.stringify(user));
+            
+            showToast("Login Berhasil", `Selamat datang, ${capitalizedName}!`);
+            
+            setTimeout(() => {
+                window.location.href = '../index.html';
+            }, 1500);
+        }
+    </script>
+</body>
+</html>

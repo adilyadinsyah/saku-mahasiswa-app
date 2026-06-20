@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pengeluaran - SakuMahasiswa</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .sidebar { transition: transform 0.3s ease; }
+        .sidebar.hidden { transform: translateX(-100%); }
+        @media (max-width: 768px) {
+            .sidebar { position: fixed; left: 0; top: 0; height: 100vh; z-index: 30; width: 250px; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100">
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar w-64 bg-white dark:bg-slate-800 border-r border-slate-200 dark:border-slate-700 fixed left-0 top-0 h-screen overflow-y-auto z-40">
+        <div class="p-6 border-b border-slate-200 dark:border-slate-700">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-600 flex items-center justify-center text-white">
+                    <i class="fa-solid fa-wallet text-lg"></i>
+                </div>
+                <span class="text-lg font-bold bg-gradient-to-r from-emerald-600 to-teal-500 bg-clip-text text-transparent">SakuMahasiswa</span>
+            </div>
+        </div>
+
+        <nav class="p-4 space-y-2">
+            <a href="dashboard.html" class="flex items-center space-x-3 px-4 py-3 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg">
+                <i class="fa-solid fa-chart-pie w-5"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="#" class="flex items-center space-x-3 px-4 py-3 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 dark:text-emerald-400 rounded-lg font-medium">
+                <i class="fa-solid fa-money-bill w-5"></i>
+                <span>Pengeluaran</span>
+            </a>
+            <a href="budget.html" class="flex items-center space-x-3 px-4 py-3 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg">
+                <i class="fa-solid fa-sliders w-5"></i>
+                <span>Budget</span>
+            </a>
+            <a href="goal.html" class="flex items-center space-x-3 px-4 py-3 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg">
+                <i class="fa-solid fa-bullseye w-5"></i>
+                <span>Target Keuangan</span>
+            </a>
+            <a href="analytics.html" class="flex items-center space-x-3 px-4 py-3 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg">
+                <i class="fa-solid fa-chart-line w-5"></i>
+                <span>Statistik</span>
+            </a>
+            <div class="my-4 border-t border-slate-200 dark:border-slate-700"></div>
+            <button onclick="handleLogout()" class="w-full flex items-center space-x-3 px-4 py-3 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-lg">
+                <i class="fa-solid fa-right-from-bracket w-5"></i>
+                <span>Logout</span>
+            </button>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="ml-0 md:ml-64 min-h-screen bg-slate-50 dark:bg-slate-900">
+        <!-- Top Bar -->
+        <header class="sticky top-0 z-20 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-6 py-4 flex items-center justify-between">
+            <button onclick="toggleSidebar()" class="md:hidden p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg">
+                <i class="fa-solid fa-bars text-xl"></i>
+            </button>
+            <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Manajemen Pengeluaran</h1>
+            <button id="themeToggle" class="p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl">
+                <i class="fa-solid fa-moon dark:hidden"></i>
+                <i class="fa-solid fa-sun hidden dark:inline"></i>
+            </button>
+        </header>
+
+        <!-- Content -->
+        <div class="p-6 max-w-7xl mx-auto">
+            <!-- Header & Actions -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+                <div>
+                    <h2 class="text-3xl font-black text-slate-900 dark:text-white">Daftar Pengeluaran</h2>
+                    <p class="text-slate-600 dark:text-slate-400">Kelola dan pantau semua transaksi Anda</p>
+                </div>
+                <button onclick="openAddModal()" class="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl transition flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-plus-circle"></i>
+                    <span>Tambah Pengeluaran</span>
+                </button>
+            </div>
+
+            <!-- Filter & Search Bar -->
+            <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-200 dark:border-slate-700 shadow-sm mb-8">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- Search -->
+                    <div class="relative lg:col-span-2">
+                        <i class="fa-solid fa-search absolute left-3 top-3 text-slate-400"></i>
+                        <input type="text" id="searchInput" placeholder="Cari pengeluaran..." class="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none dark:text-white">
+                    </div>
+
+                    <!-- Category Filter -->
+                    <select id="categoryFilter" class="px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none dark:text-white appearance-none cursor-pointer">
+                        <option value="">Semua Kategori</option>
+                        <option value="Makanan">Makanan</option>
+                        <option value="Transportasi">Transportasi</option>
+                        <option value="Kuliah">Kuliah</option>
+                        <option value="Hiburan">Hiburan</option>
+                        <option value="Lainnya">Lainnya</option>
+                    </select>
+
+                    <!-- Date Range -->
+                    <select id="dateFilter" class="px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none dark:text-white appearance-none cursor-pointer">
+                        <option value="all">Semua Waktu</option>
+                        <option value="today">Hari Ini</option>
+                        <option value="7days">7 Hari Terakhir</option>
+                        <option value="month">Bulan Ini</option>
+                        <option value="3months">3 Bulan Terakhir</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Expenses Table -->
+            <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead>
+                            <tr class="bg-slate-50 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
+                                <th class="px-6 py-4">Tanggal</th>
+                                <th class="px-6 py-4">Kategori</th>
+                                <th class="px-6 py-4">Deskripsi</th>
+                                <th class="px-6 py-4 text-right">Jumlah</th>
+                                <th class="px-6 py-4 text-center">Status</th>
+                                <th class="px-6 py-4 text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="expenseTable" class="divide-y divide-slate-100 dark:divide-slate-800">
+                            <!-- Loaded dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Empty State -->
+                <div id="emptyState" class="text-center py-12 hidden">
+                    <i class="fa-solid fa-inbox text-4xl text-slate-400 mb-3 block"></i>
+                    <p class="text-slate-500 dark:text-slate-400">Tidak ada pengeluaran ditemukan</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal Add/Edit -->
+    <div id="expenseModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 w-full max-w-md rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+            <div class="p-6 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
+                <h3 id="modalTitle" class="text-lg font-bold text-slate-900 dark:text-white">Tambah Pengeluaran</h3>
+                <button onclick="closeModal()" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700">
+                    <i class="fa-solid fa-xmark text-lg text-slate-400"></i>
+                </button>
+            </div>
+
+            <form id="expenseForm" onsubmit="handleSubmit(event)" class="p-6 space-y-4">
+                <input type="hidden" id="expenseId">
+
+                <div>
+                    <label for="expenseTanggal" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Tanggal</label>
+                    <input type="date" id="expenseTanggal" required class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none dark:text-white">
+                </div>
+
+                <div>
+                    <label for="expenseNama" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Deskripsi</label>
+                    <input type="text" id="expenseNama" required placeholder="Contoh: Makan Siang" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none dark:text-white">
+                </div>
+
+                <div>
+                    <label for="expenseKategori" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Kategori</label>
+                    <select id="expenseKategori" required class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none dark:text-white appearance-none cursor-pointer">
+                        <option value="Makanan">Makanan</option>
+                        <option value="Transportasi">Transportasi</option>
+                        <option value="Kuliah">Kuliah</option>
+                        <option value="Hiburan">Hiburan</option>
+                        <option value="Lainnya">Lainnya</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="expenseJumlah" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Jumlah (Rp)</label>
+                    <input type="number" id="expenseJumlah" required min="1" placeholder="15000" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none dark:text-white">
+                </div>
+
+                <div class="pt-4 border-t border-slate-200 dark:border-slate-700 flex space-x-3">
+                    <button type="button" onclick="closeModal()" class="flex-1 py-3 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-sm font-medium rounded-xl hover:bg-slate-50 dark:hover:bg-slate-700 transition">
+                        Batal
+                    </button>
+                    <button type="submit" class="flex-1 py-3 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium rounded-xl transition">
+                        Simpan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let expenses = [];
+
+        // Load theme
+        if (localStorage.getItem('theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+        }
+
+        document.getElementById('themeToggle').addEventListener('click', function() {
+            document.documentElement.classList.toggle('dark');
+            localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+        });
+
+        // Sidebar toggle
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('hidden');
+        }
+
+        function openAddModal() {
+            document.getElementById('expenseId').value = '';
+            document.getElementById('modalTitle').textContent = 'Tambah Pengeluaran';
+            document.getElementById('expenseForm').reset();
+            document.getElementById('expenseTanggal').valueAsDate = new Date();
+            document.getElementById('expenseModal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('expenseModal').classList.add('hidden');
+        }
+
+        function handleSubmit(event) {
+            event.preventDefault();
+            
+            const id = document.getElementById('expenseId').value;
+            const tanggal = document.getElementById('expenseTanggal').value;
+            const nama = document.getElementById('expenseNama').value;
+            const kategori = document.getElementById('expenseKategori').value;
+            const jumlah = parseFloat(document.getElementById('expenseJumlah').value);
+
+            if (id) {
+                // Edit
+                const idx = expenses.findIndex(e => e.id == id);
+                if (idx >= 0) {
+                    expenses[idx] = { id: parseInt(id), nama, kategori, jumlah, tanggal };
+                }
+            } else {
+                // Add
+                const newId = expenses.length ? Math.max(...expenses.map(e => e.id)) + 1 : 1;
+                expenses.push({ id: newId, nama, kategori, jumlah, tanggal });
+            }
+
+            localStorage.setItem('sakumahasiswa_expenses', JSON.stringify(expenses));
+            loadExpenses();
+            closeModal();
+        }
+
+        function editExpense(id) {
+            const expense = expenses.find(e => e.id == id);
+            if (expense) {
+                document.getElementById('expenseId').value = expense.id;
+                document.getElementById('expenseTanggal').value = expense.tanggal;
+                document.getElementById('expenseNama').value = expense.nama;
+                document.getElementById('expenseKategori').value = expense.kategori;
+                document.getElementById('expenseJumlah').value = expense.jumlah;
+                document.getElementById('modalTitle').textContent = 'Edit Pengeluaran';
+                document.getElementById('expenseModal').classList.remove('hidden');
+            }
+        }
+
+        function deleteExpense(id) {
+            if (confirm('Hapus pengeluaran ini?')) {
+                expenses = expenses.filter(e => e.id != id);
+                localStorage.setItem('sakumahasiswa_expenses', JSON.stringify(expenses));
+                loadExpenses();
+            }
+        }
+
+        function loadExpenses() {
+            expenses = JSON.parse(localStorage.getItem('sakumahasiswa_expenses')) || [];
+            
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const categoryFilter = document.getElementById('categoryFilter').value;
+            const dateFilter = document.getElementById('dateFilter').value;
+
+            let filtered = expenses.filter(e => {
+                if (searchTerm && !e.nama.toLowerCase().includes(searchTerm)) return false;
+                if (categoryFilter && e.kategori !== categoryFilter) return false;
+
+                const eDate = new Date(e.tanggal);
+                const now = new Date();
+
+                if (dateFilter === 'today') {
+                    return eDate.toDateString() === now.toDateString();
+                } else if (dateFilter === '7days') {
+                    const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+                    return eDate >= weekAgo;
+                } else if (dateFilter === 'month') {
+                    return eDate.getMonth() === now.getMonth() && eDate.getFullYear() === now.getFullYear();
+                } else if (dateFilter === '3months') {
+                    const threeMonthsAgo = new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000);
+                    return eDate >= threeMonthsAgo;
+                }
+                return true;
+            });
+
+            const table = document.getElementById('expenseTable');
+            const empty = document.getElementById('emptyState');
+
+            if (filtered.length === 0) {
+                table.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+
+            empty.classList.add('hidden');
+            table.innerHTML = filtered.sort((a, b) => new Date(b.tanggal) - new Date(a.tanggal)).map(e => `
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/50 transition">
+                    <td class="px-6 py-4">${new Date(e.tanggal).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })}</td>
+                    <td class="px-6 py-4"><span class="px-3 py-1 bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-400 rounded-lg text-xs font-semibold">${e.kategori}</span></td>
+                    <td class="px-6 py-4 font-medium">${e.nama}</td>
+                    <td class="px-6 py-4 text-right font-bold text-rose-600 dark:text-rose-400">-Rp ${e.jumlah.toLocaleString('id-ID')}</td>
+                    <td class="px-6 py-4 text-center"><span class="px-2 py-1 bg-green-100 text-green-800 dark:bg-green-950/50 dark:text-green-400 rounded text-xs font-bold">Berhasil</span></td>
+                    <td class="px-6 py-4 text-center space-x-2">
+                        <button onclick="editExpense(${e.id})" class="text-blue-600 dark:text-blue-400 hover:underline"><i class="fa-solid fa-pen"></i></button>
+                        <button onclick="deleteExpense(${e.id})" class="text-rose-600 dark:text-rose-400 hover:underline"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Event listeners
+        document.getElementById('searchInput').addEventListener('input', loadExpenses);
+        document.getElementById('categoryFilter').addEventListener('change', loadExpenses);
+        document.getElementById('dateFilter').addEventListener('change', loadExpenses);
+
+        function handleLogout() {
+            if (confirm('Logout?')) {
+                localStorage.removeItem('sakumahasiswa_user');
+                window.location.href = '../index.html';
+            }
+        }
+
+        // Initialize
+        loadExpenses();
+    </script>
+</body>
+</html>
